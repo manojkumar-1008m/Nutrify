@@ -518,11 +518,50 @@ function App() {
               </article>
             </div>
           </section>
-          <footer className="page-footer"><span>Made for feeling good, not being perfect.</span><span>Take it one bite at a time <b>✳</b></span></footer>
             </>
           )}
         </div>
       </main>
+
+      <footer className="app-footer">
+        <div className="app-footer-main">
+          <div className="app-footer-brand">
+            <a className="app-footer-logo" href="#overview" onClick={() => handleNav("Overview")} aria-label="Nutrify, return to overview">
+              <span className="app-footer-mark"><span /></span>
+              <span>Nutrify<span className="app-footer-period">.</span></span>
+            </a>
+            <p>A little more in tune with what fuels you, one meal at a time.</p>
+            <span className="app-footer-promise"><b>✳</b> Mindful, not meticulous.</span>
+          </div>
+          <nav className="app-footer-links" aria-label="Footer navigation">
+            <h2>YOUR SPACE</h2>
+            <button type="button" onClick={() => handleNav("Overview")}>Overview</button>
+            <button type="button" onClick={() => handleNav("My meals")}>My meals</button>
+            <button type="button" onClick={() => openAddMeal()}>Log a meal</button>
+          </nav>
+          <div className="app-footer-links">
+            <h2>ACCOUNT</h2>
+            {session.user.role === "admin" && (
+              <button type="button" onClick={() => handleNav("Admin")}>Admin studio</button>
+            )}
+            <button type="button" onClick={() => signOut("You’ve signed out.")}>Sign out</button>
+          </div>
+          <div className="app-footer-cta">
+            <span>ONE SMALL STEP</span>
+            <strong>Every meal is a fresh start.</strong>
+            <button type="button" onClick={() => openAddMeal()}>
+              Log a meal <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </div>
+        <div className="app-footer-bottom">
+          <span>© {new Date().getFullYear()} NUTRIFY</span>
+          <span>Made for feeling good, not being perfect.</span>
+          <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+            Back to top <span aria-hidden="true">↑</span>
+          </button>
+        </div>
+      </footer>
 
       {showAddMeal && selectedFood ? (
         <div className="meal-fullscreen-backdrop">

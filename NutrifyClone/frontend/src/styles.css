@@ -2239,3 +2239,227 @@ button:focus-visible, input:focus-visible { outline-color: #3b140f; }
   .food-profile-back span,
   .food-profile-add { transition: none; }
 }
+
+.skip-link {
+  position: fixed;
+  z-index: 1000;
+  top: 12px;
+  left: 12px;
+  padding: 11px 15px;
+  border: 2px solid #3b140f;
+  border-radius: 8px;
+  color: #fffdf3;
+  background: #3b140f;
+  font-size: 13px;
+  font-weight: 700;
+  transform: translateY(calc(-100% - 16px));
+  transition: transform .16s ease;
+}
+.skip-link:focus { transform: translateY(0); }
+.app-footer {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  padding: 48px clamp(20px, 5vw, 76px) 17px;
+  border-top: 1px solid #e6c6a9;
+  color: #3b140f;
+  background: linear-gradient(130deg, #fff8e9, #fffdf3 56%, #f8efdf);
+  isolation: isolate;
+}
+.app-footer::before {
+  position: absolute;
+  z-index: -1;
+  top: -150px;
+  right: -85px;
+  width: 390px;
+  height: 390px;
+  border: 1px solid rgba(255,99,0,.1);
+  border-radius: 50%;
+  box-shadow: 0 0 0 35px rgba(255,99,0,.025), 0 0 0 75px rgba(255,99,0,.02);
+  content: "";
+  pointer-events: none;
+}
+.app-footer-main,
+.app-footer-bottom {
+  width: min(1500px, 100%);
+  margin: 0 auto;
+}
+.app-footer-main {
+  display: grid;
+  grid-template-columns: minmax(210px, 1.3fr) minmax(130px, .65fr) minmax(120px, .6fr) minmax(220px, .95fr);
+  gap: clamp(24px, 4vw, 58px);
+  padding-bottom: 36px;
+}
+.app-footer-brand { max-width: 290px; }
+.app-footer-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #3b140f;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -1.2px;
+  text-decoration: none;
+}
+.app-footer-mark {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1.5px solid #ff6300;
+  border-radius: 50% 50% 45% 50%;
+  transform: rotate(-12deg);
+}
+.app-footer-mark span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff6300;
+}
+.app-footer-period { color: #ff6300; }
+.app-footer-brand > p {
+  margin: 17px 0 13px;
+  color: #71574f;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.app-footer-promise { color: #866c62; font-size: 11px; }
+.app-footer-promise b { margin-right: 5px; color: #ff6300; }
+.app-footer-links { display: flex; align-items: flex-start; flex-direction: column; gap: 11px; }
+.app-footer-links h2,
+.app-footer-cta > span {
+  margin: 3px 0 7px;
+  color: #9c8175;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+.app-footer-links button {
+  padding: 0;
+  border: 0;
+  color: #59332b;
+  background: transparent;
+  font-size: 12px;
+  text-align: left;
+  transition: color .15s ease, transform .15s ease;
+}
+.app-footer-links button:hover { color: #ff6300; transform: translateX(2px); }
+.app-footer-cta {
+  display: flex;
+  min-height: 164px;
+  align-items: flex-start;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 22px;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 16px;
+  color: #fffdf3;
+  background: #3b140f;
+  box-shadow: 0 12px 28px rgba(59,20,15,.12);
+}
+.app-footer-cta > span { margin: 0; color: #e4b79e; }
+.app-footer-cta > strong {
+  max-width: 190px;
+  color: #fff8e8;
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+.app-footer-cta > button {
+  display: inline-flex;
+  min-height: 35px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 2px;
+  padding: 0 12px;
+  border: 1px solid #ffbe00;
+  border-radius: 20px;
+  color: #3b140f;
+  background: #ffbe00;
+  font-size: 11px;
+  font-weight: 700;
+  transition: background .15s ease, transform .15s ease;
+}
+.app-footer-cta > button:hover { background: #ffd35a; transform: translateY(-1px); }
+.app-footer-cta > button span { font-size: 14px; }
+.app-footer-bottom {
+  display: flex;
+  min-height: 47px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(113,87,79,.16);
+  color: #866c62;
+  font-size: 10px;
+}
+.app-footer-bottom > span:first-child { font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+.app-footer-bottom > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 0 6px 8px;
+  border: 0;
+  color: #59332b;
+  background: transparent;
+  font-size: 10px;
+}
+.app-footer-bottom > button:hover { color: #ff6300; }
+.app-footer-bottom > button span { color: #ff6300; font-size: 14px; }
+.app-footer a:focus-visible,
+.app-footer button:focus-visible {
+  outline: 2px solid #ff6300;
+  outline-offset: 4px;
+}
+@media (max-width: 1000px) {
+  .app-footer-main { grid-template-columns: minmax(190px, 1fr) repeat(2, minmax(125px, .6fr)); }
+  .app-footer-cta { grid-column: 1 / -1; min-height: 120px; }
+}
+@media (max-width: 640px) {
+  .app-footer { padding: 36px 20px 14px; }
+  .app-footer-main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 22px; padding-bottom: 27px; }
+  .app-footer-brand,
+  .app-footer-cta { grid-column: 1 / -1; }
+  .app-footer-cta { min-height: 140px; }
+  .app-footer-bottom { align-items: flex-start; flex-wrap: wrap; gap: 8px 14px; padding-top: 14px; font-size: 9px; }
+  .app-footer-bottom > span:nth-child(2) { order: 1; width: 100%; }
+}
+@media (max-width: 380px) {
+  .app-footer { padding-right: 16px; padding-left: 16px; }
+  .app-footer-main { gap: 26px 14px; }
+  .app-footer-links button { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skip-link,
+  .app-footer-links button,
+  .app-footer-cta > button { transition: none; }
+}
+.app-error-fallback {
+  display: grid;
+  min-height: 100vh;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 24px;
+  color: #3b140f;
+  background: #fffdf3;
+  text-align: center;
+}
+.app-error-fallback > span { color: #ff6300; font-size: 30px; }
+.app-error-fallback h1 { margin: 0; font-family: var(--serif); font-size: clamp(30px, 6vw, 48px); font-weight: 400; }
+.app-error-fallback p { margin: 0; color: #71574f; font-size: 14px; }
+.app-error-fallback button {
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 24px;
+  color: #fffdf3;
+  background: #3b140f;
+  font-size: 13px;
+  font-weight: 700;
+}
+.app-error-fallback button:focus-visible { outline: 3px solid #ff6300; outline-offset: 3px; }

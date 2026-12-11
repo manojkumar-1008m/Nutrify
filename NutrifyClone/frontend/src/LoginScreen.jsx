@@ -56,6 +56,7 @@ function LoginScreen({ onAuthenticated, adminOnly = false }) {
 
   return (
     <main className="auth-page">
+      <a className="skip-link" href="#sign-in">Skip to sign in</a>
       <div className="auth-halo auth-halo-one" />
       <div className="auth-halo auth-halo-two" />
       <div className="auth-frame">
@@ -181,7 +182,7 @@ function LoginScreen({ onAuthenticated, adminOnly = false }) {
         </div>
 
         <footer className="auth-footer">
-          <span>© 2026 NUTRIFY · A LITTLE CARE GOES A LONG WAY</span>
+          <span>© {new Date().getFullYear()} NUTRIFY · A LITTLE CARE GOES A LONG WAY</span>
           <span>Eat well. Feel well. <b>✳</b></span>
         </footer>
         <div className="auth-frame-decoration" aria-hidden="true">✳</div>
