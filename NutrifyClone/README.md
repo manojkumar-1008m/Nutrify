@@ -5,8 +5,8 @@ Nutrify is a nutrition tracker with an Express/MongoDB API and a React dashboard
 ## Run locally
 
 1. Configure the backend environment with `MONGO_URL` and `secret_key`. The server defaults to port `3000`; `PORT` or `port` can override it.
-2. From `NutrifyClone`, install the backend dependencies with `npm install` and start the API with `npm start`.
-3. In a second terminal, open `NutrifyClone/frontend`, install dependencies with `npm install`, and start the dashboard with `npm run dev`.
+2. From the workspace folder, install the app dependencies with `npm install --prefix NutrifyClone` and the frontend dependencies with `npm install --prefix NutrifyClone/frontend`.
+3. Run `npm start` from the workspace folder to start both the API and the dashboard. The API runs on port `3000` and the Vite dashboard on port `5173`; stopping the command stops both.
 
 The Vite development server proxies `/api` requests to `http://localhost:3000`. If the API uses a different address, set `VITE_API_BASE_URL` in the frontend environment to its `/api` URL.
 
