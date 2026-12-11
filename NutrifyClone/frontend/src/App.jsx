@@ -24,6 +24,28 @@ function todayLabel(date) {
   return date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
 }
 
+function updateFoodCardTilt(event) {
+  if (event.pointerType !== "mouse") return;
+  const card = event.currentTarget;
+  const bounds = card.getBoundingClientRect();
+  const x = (event.clientX - bounds.left) / bounds.width;
+  const y = (event.clientY - bounds.top) / bounds.height;
+  card.style.setProperty("--food-card-rotate-x", `${((0.5 - y) * 5).toFixed(2)}deg`);
+  card.style.setProperty("--food-card-rotate-y", `${((x - 0.5) * 5).toFixed(2)}deg`);
+  card.style.setProperty("--food-card-pointer-x", `${(x * 100).toFixed(1)}%`);
+  card.style.setProperty("--food-card-pointer-y", `${(y * 100).toFixed(1)}%`);
+}
+
+function resetFoodCardTilt(event) {
+  const card = event.currentTarget;
+  card.style.setProperty("--food-card-rotate-x", "0deg");
+  card.style.setProperty("--food-card-rotate-y", "0deg");
+}
+
+function scaledNutrition(value, servings) {
+  return Math.round(value * Number(servings) * 10) / 10;
+}
+
 function App() {
   const adminLogin = new URLSearchParams(window.location.search).get("admin") === "1";
   const [session, setSession] = useState(() => {
@@ -37,6 +59,7 @@ function App() {
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   const [activeNav, setActiveNav] = useState("Overview");
   const [showAddMeal, setShowAddMeal] = useState(false);
+  const [selectedFood, setSelectedFood] = useState(null);
   const [search, setSearch] = useState("");
   const [mealType, setMealType] = useState("Snack");
   const [quantity, setQuantity] = useState(1);
@@ -83,6 +106,7 @@ function App() {
     setSearch("");
     setQuantity(1);
     setModalError("");
+    setSelectedFood(null);
     setShowAddMeal(true);
   }
 
@@ -102,6 +126,7 @@ function App() {
     setFoods([]);
     setApiError("");
     setShowAddMeal(false);
+    setSelectedFood(null);
     setActiveNav("Overview");
     if (message) notify(message);
   }
@@ -185,6 +210,7 @@ function App() {
         },
       });
       setShowAddMeal(false);
+      setSelectedFood(null);
       setSearch("");
       setQuantity(1);
       setApiError("");
@@ -498,7 +524,74 @@ function App() {
         </div>
       </main>
 
-      {showAddMeal && (
+      {showAddMeal && selectedFood ? (
+        <div className="meal-fullscreen-backdrop">
+          <section className="food-profile-page" role="dialog" aria-modal="true" aria-labelledby="food-profile-title">
+            <header className="food-profile-header">
+              <button type="button" className="food-profile-back" onClick={() => {
+                setSelectedFood(null);
+                setModalError("");
+              }}>
+                <span aria-hidden="true">←</span> Food library
+              </button>
+              <span className="food-profile-brand">NUTRIFY <i>✳</i></span>
+              <button type="button" className="food-profile-close" aria-label="Close meal logger" onClick={() => {
+                setShowAddMeal(false);
+                setSelectedFood(null);
+              }}>×</button>
+            </header>
+            <div className="food-profile-layout">
+              <div className={`food-profile-visual ${selectedFood.color}`}>
+                <span className="food-profile-visual-kicker">A LITTLE NOURISHMENT</span>
+                <span className="food-profile-emoji" aria-hidden="true">{selectedFood.emoji}</span>
+                <span className="food-profile-orbit food-profile-orbit-one" />
+                <span className="food-profile-orbit food-profile-orbit-two" />
+                <span className="food-profile-visual-caption">{selectedFood.detail}</span>
+              </div>
+              <div className="food-profile-details">
+                <span className="food-profile-kicker">YOUR FOOD, YOUR WAY</span>
+                <h1 id="food-profile-title">{selectedFood.name}</h1>
+                <p className="food-profile-serving">{selectedFood.detail} · per serving</p>
+                <div className="food-profile-calories">
+                  <strong>{scaledNutrition(selectedFood.calories, quantity)}</strong>
+                  <span><b>kcal</b><small>for {quantity || 0} {Number(quantity) === 1 ? "serving" : "servings"}</small></span>
+                </div>
+                <div className="food-profile-macros" aria-label="Nutrition estimate">
+                  <div><strong>{scaledNutrition(selectedFood.protein, quantity)}g</strong><span>Protein</span></div>
+                  <div><strong>{scaledNutrition(selectedFood.carbs, quantity)}g</strong><span>Carbs</span></div>
+                  <div><strong>{scaledNutrition(selectedFood.fat, quantity)}g</strong><span>Fat</span></div>
+                </div>
+                <div className="food-profile-controls">
+                  <div className="meal-type-field">
+                    <span className="meal-control-label">Add this to</span>
+                    <div className="meal-type-selector" role="group" aria-label="Choose a meal">
+                      {["Breakfast", "Lunch", "Dinner", "Snack"].map((type) => (
+                        <button type="button" key={type} aria-pressed={mealType === type} className={mealType === type ? "selected" : ""} onClick={() => setMealType(type)}>
+                          {type}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <label className="quantity-picker">
+                    <span className="meal-control-label">How much?</span>
+                    <span className="quantity-stepper">
+                      <button type="button" aria-label="Decrease serving amount" onClick={() => adjustQuantity(-0.5)}>−</button>
+                      <input type="number" min="0.1" max="100" step="0.1" value={quantity} onChange={(event) => setQuantity(event.target.value)} aria-label="Serving amount" />
+                      <span>servings</span>
+                      <button type="button" aria-label="Increase serving amount" onClick={() => adjustQuantity(0.5)}>＋</button>
+                    </span>
+                  </label>
+                  {modalError && <p className="modal-error" role="alert">{modalError}</p>}
+                  <button type="button" className="food-profile-add" disabled={savingFood} onClick={() => addFood(selectedFood)}>
+                    {savingFood ? "Adding to your day…" : <>Add to {mealType.toLowerCase()} <span aria-hidden="true">↗</span></>}
+                  </button>
+                </div>
+                <p className="food-profile-note">Nutrition values are estimates per serving.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      ) : showAddMeal && (
         <div className="modal-backdrop" role="presentation" onMouseDown={(event) => {
           if (event.target === event.currentTarget) setShowAddMeal(false);
         }}>
@@ -538,16 +631,31 @@ function App() {
               <span>{search ? "MATCHING FOODS" : "A FEW FAVOURITES"}</span>
               <span>{filteredFoods.length} options</span>
             </div>
-            <div className="food-picker-list">
+            <div className="food-picker-list profile-food-grid">
               {loadingFoods ? (
                 <div className="no-foods"><span>✳</span><strong>Finding your food library...</strong></div>
               ) : filteredFoods.length ? filteredFoods.map((food) => (
-                <button type="button" className="food-option" key={food.id} disabled={savingFood} onClick={() => addFood(food)}>
-                  <span className={`food-thumb ${food.color}`}>{food.emoji}</span>
-                  <span className="food-option-info"><strong>{food.name}</strong><small>{food.detail}</small></span>
-                  <span className="food-option-calories">{food.calories} <small>kcal</small></span>
-                  <span className="food-option-add">{savingFood ? "Adding…" : "Add"}</span>
-                </button>
+              <button
+                type="button"
+                className="food-option profile-food-card"
+                key={food.id}
+                disabled={savingFood}
+                onPointerMove={updateFoodCardTilt}
+                onPointerLeave={resetFoodCardTilt}
+                onClick={() => {
+                  setSelectedFood(food);
+                  setModalError("");
+                }}
+                aria-label={`View ${food.name}, ${food.calories} calories per serving`}
+              >
+                <span className={`profile-food-art ${food.color}`} aria-hidden="true">
+                  <span>{food.emoji}</span>
+                  <span className="profile-food-holo" />
+                </span>
+                <span className="food-option-info"><strong>{food.name}</strong><small>{food.detail}</small></span>
+                <span className="food-option-calories">{food.calories} <small>kcal</small></span>
+                <span className="food-option-add">View</span>
+              </button>
               )) : (
                 <div className="no-foods"><span>☼</span><strong>{foods.length ? "Nothing on the menu just yet." : "Your food library is empty."}</strong><small>{foods.length ? "Try another search to find a favourite." : "Ask an admin to add foods to your library."}</small></div>
               )}
