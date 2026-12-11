@@ -25,7 +25,11 @@ function todayLabel(date) {
 }
 
 function App() {
-  const [session, setSession] = useState(readSession);
+  const adminLogin = new URLSearchParams(window.location.search).get("admin") === "1";
+  const [session, setSession] = useState(() => {
+    const savedSession = readSession();
+    return adminLogin && savedSession?.user?.role !== "admin" ? null : savedSession;
+  });
   const [meals, setMeals] = useState([]);
   const [foods, setFoods] = useState([]);
   const [loadingFoods, setLoadingFoods] = useState(false);
@@ -291,7 +295,15 @@ function App() {
     );
   };
 
-  if (!session) return <LoginScreen onAuthenticated={handleAuthenticated} />;
+  if (!session) {
+    return (
+      <LoginScreen
+        key={adminLogin ? "admin" : "user"}
+        adminOnly={adminLogin}
+        onAuthenticated={handleAuthenticated}
+      />
+    );
+  }
 
   return (
     <div className="app-shell">

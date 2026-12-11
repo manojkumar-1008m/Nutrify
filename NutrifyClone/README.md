@@ -24,4 +24,4 @@ Public registration always creates a regular user. To grant admin access, promot
 db.users.updateOne({ email: "admin@example.com" }, { $set: { role: "admin" } })
 ```
 
-Admins see an Admin page where they can add foods and review member names, email addresses, age, height, weight, role, and join date. Passwords are excluded from the user-list API response. Both admin API routes enforce the role on the server.
+Admins can sign in from the frontend at `/?admin=1`; regular users continue to use the standard sign-in page. The admin page checks the account role after authentication. Admins see an Admin page where they can add foods and review member names, email addresses, age, height, weight, role, and join date. Passwords are excluded from the user-list API response. Both admin API routes enforce the role on the server.

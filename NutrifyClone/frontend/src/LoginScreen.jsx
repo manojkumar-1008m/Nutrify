@@ -2,7 +2,7 @@ import { useState } from "react";
 import { apiRequest } from "./api.js";
 import "./auth.css";
 
-function LoginScreen({ onAuthenticated }) {
+function LoginScreen({ onAuthenticated, adminOnly = false }) {
   const [mode, setMode] = useState("login");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -34,6 +34,13 @@ function LoginScreen({ onAuthenticated }) {
       if (!session.token || !session.user) {
         throw new Error("The server returned an incomplete sign-in response. Please try again.");
       }
+      if (mode === "login" && (session.user.role === "admin") !== adminOnly) {
+        throw new Error(
+          adminOnly
+            ? "This account does not have administrator access."
+            : "Administrator accounts must use the admin sign-in page.",
+        );
+      }
       onAuthenticated(session, rememberMe);
     } catch (requestError) {
       setError(requestError.message || "We couldn’t connect just now. Please try again.");
@@ -60,7 +67,9 @@ function LoginScreen({ onAuthenticated }) {
           <nav className="auth-nav" aria-label="About Nutrify">
             <a href="#approach">Our approach</a>
             <a href="#mindful">Mindful tracking</a>
-            <a href="#sign-in" className="auth-nav-button">Get started <span>↗</span></a>
+            <a href={adminOnly ? "/" : "/?admin=1"} className="auth-nav-button">
+              {adminOnly ? "User sign in" : "Admin sign in"} <span>↗</span>
+            </a>
           </nav>
         </header>
 
@@ -92,17 +101,30 @@ function LoginScreen({ onAuthenticated }) {
             <div className="auth-form-card">
               <div className="auth-card-top">
                 <span className="auth-card-mark">✳</span>
-                <span className="auth-card-caption">YOUR PERSONAL NOURISHMENT SPACE</span>
+                <span className="auth-card-caption">
+                  {adminOnly ? "NUTRIFY ADMINISTRATION" : "YOUR PERSONAL NOURISHMENT SPACE"}
+                </span>
               </div>
               <div className="auth-heading">
-                <h2>{mode === "login" ? "Welcome back" : "A fresh beginning"}<span>.</span></h2>
-                <p>{mode === "login" ? "Pick up right where you left off." : "Let’s make a little space for feeling good."}</p>
+                <h2>
+                  {adminOnly ? "Admin sign in" : mode === "login" ? "Welcome back" : "A fresh beginning"}
+                  <span>.</span>
+                </h2>
+                <p>
+                  {adminOnly
+                    ? "Sign in with an authorized administrator account."
+                    : mode === "login"
+                      ? "Pick up right where you left off."
+                      : "Let’s make a little space for feeling good."}
+                </p>
               </div>
 
-              <div className="auth-mode-tabs" role="tablist" aria-label="Account options">
-                <button type="button" role="tab" aria-selected={mode === "login"} className={mode === "login" ? "selected" : ""} onClick={() => changeMode("login")}>Sign in</button>
-                <button type="button" role="tab" aria-selected={mode === "register"} className={mode === "register" ? "selected" : ""} onClick={() => changeMode("register")}>Create account</button>
-              </div>
+              {!adminOnly && (
+                <div className="auth-mode-tabs" role="tablist" aria-label="Account options">
+                  <button type="button" role="tab" aria-selected={mode === "login"} className={mode === "login" ? "selected" : ""} onClick={() => changeMode("login")}>Sign in</button>
+                  <button type="button" role="tab" aria-selected={mode === "register"} className={mode === "register" ? "selected" : ""} onClick={() => changeMode("register")}>Create account</button>
+                </div>
+              )}
 
               <form className="auth-form" onSubmit={handleSubmit}>
                 {mode === "register" && (
@@ -149,7 +171,10 @@ function LoginScreen({ onAuthenticated }) {
               </form>
 
               <div className="auth-divider"><span>MADE FOR YOUR REAL LIFE</span></div>
-              <p className="auth-reassurance"><span>✳</span> No perfect days required. Just you, showing up.</p>
+              <p className="auth-reassurance">
+                <span>✳</span>
+                {adminOnly ? "Administrator access is limited to authorized accounts." : "No perfect days required. Just you, showing up."}
+              </p>
             </div>
             <div className="auth-privacy"><span>♧</span> Your food story is yours. Always.</div>
           </section>
